@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ea580c" />
+  <meta name="description" content="Ghar Ka Khana Global — Home-cooked food & tiffin network. Cooks se seedha order karein." />
+  <title>Ghar Ka Khana Global — Home-Cooked Food & Tiffin Network</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding-bottom: 96px;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .modal-scroll { -webkit-overflow-scrolling: touch; }
+    .skip-link { position: absolute; left: -999px; }
+    .skip-link:focus { left: 8px; top: 8px; z-index: 100; background: #fff; padding: 8px; }
+    input:focus, select:focus, textarea:focus { outline: none; }
+    #scrollSentinel { height: 24px; }
+    .tab-panel { animation: fadeIn .15s ease-out; }
+    @keyframes fadeIn { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .skeleton { position: relative; overflow: hidden; background: #e2e8f0; }
+    .skeleton::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    .toast {
+      position: fixed; left: 50%; bottom: 110px; transform: translate(-50%, 12px);
+      z-index: 60; padding: 10px 16px; border-radius: 12px; color: #fff;
+      font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+      opacity: 0; transition: all .28s cubic-bezier(.4,0,.2,1); pointer-events: none;
+      max-width: 88vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.info { background: #1e293b; }
+    .toast.success { background: #059669; }
+    .toast.error { background: #dc2626; }
+    .meal-thumb { aspect-ratio: 1/1; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to content</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-30 bg-orange-600 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate">🍱 Ghar Ka Khana Global</h1>
+          <span id="firebaseBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500 text-white shrink-0">LIVE</span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-amber-100 truncate">
+          Ghar se khana bechein ya deliver karein • WhatsApp: <span id="topWaDisplay">8797221991</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="viewCurrencySelect" onchange="changeViewCurrency()" aria-label="Display currency" class="bg-orange-700 text-white text-xs font-bold px-2 py-1.5 rounded-lg border border-orange-400/50">
+          <option value="INR">₹ INR</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+          <option value="GBP">£ GBP</option>
+        </select>
+        <button type="button" onclick="openAdminModal()" aria-label="Open admin panel" class="bg-slate-900/85 hover:bg-slate-900 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg border border-white/20">⚙️ Admin</button>
+      </div>
+    </div>
+    <nav class="bg-orange-700/95 border-t border-orange-500/40" role="tablist">
+      <div class="max-w-4xl mx-auto px-3 flex gap-1">
+        <button type="button" id="nav-bazaar" role="tab" aria-selected="true" onclick="switchTab('bazaar')" class="nav-tab flex-1 py-2 text-xs font-extrabold border-b-2 border-amber-300 text-amber-200">🍽️ Home Kitchens</button>
+        <button type="button" id="nav-kitchen" role="tab" aria-selected="false" onclick="switchTab('kitchen')" class="nav-tab flex-1 py-2 text-xs font-extrabold border-b-2 border-transparent text-orange-100 hover:text-white">🔑 Cook / Rider</button>
+        <button type="button" id="nav-benefit" role="tab" aria-selected="false" onclick="switchTab('benefit')" class="nav-tab flex-1 py-2 text-xs font-extrabold border-b-2 border-transparent text-orange-100 hover:text-white">💼 Benefit</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="mainContent" class="max-w-4xl mx-auto px-3 pt-3 space-y-3">
+
+    <!-- ================= TAB 1: BAZAAR ================= -->
+    <section id="tab-bazaar" class="tab-panel space-y-3" role="tabpanel" aria-labelledby="nav-bazaar">
+      <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white rounded-2xl p-4 shadow">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <span class="inline-block bg-white/20 text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1">Global Home-Cooked Meals & Tiffin Network</span>
+            <h2 class="text-base sm:text-lg font-black leading-snug">Ghar Ka Taaza Swad — Kahin Bhi, Kabhi Bhi</h2>
+            <p class="text-xs text-amber-50 mt-0.5">Post, District, City & Country search • Direct sampark • WhatsApp order</p>
+          </div>
+          <div class="text-3xl select-none" aria-hidden="true">🥘</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="searchMealInput" type="search" oninput="onFilterChange()" placeholder="Dish, Post, District, Kitchen ya City search..." aria-label="Search meals" class="sm:col-span-2 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500" />
+          <input id="filterCountryInput" type="search" oninput="onFilterChange()" placeholder="Country / Post / District" aria-label="Filter by country or area" class="text-xs px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500" />
+        </div>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div id="mealCategoryBar" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button type="button" data-mcat="All" onclick="selectMealCat('All')" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-orange-600 text-white whitespace-nowrap">All</button>
+            <button type="button" data-mcat="Home Veg Meal" onclick="selectMealCat('Home Veg Meal')" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap">Home Veg</button>
+            <button type="button" data-mcat="Daily Tiffin" onclick="selectMealCat('Daily Tiffin')" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap">Daily Tiffin</button>
+            <button type="button" data-mcat="Non-Veg & Special" onclick="selectMealCat('Non-Veg & Special')" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap">Non-Veg</button>
+            <button type="button" data-mcat="Snacks & Sweets" onclick="selectMealCat('Snacks & Sweets')" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap">Snacks</button>
+          </div>
+          <button type="button" id="featuredOnlyBtn" onclick="toggleFeaturedOnly()" aria-pressed="false" class="px-3 py-1 rounded-full text-xs font-bold border border-amber-500 text-amber-700 bg-amber-50 whitespace-nowrap">★ Featured Only</button>
+        </div>
+      </div>
+
+      <div id="feedSkeleton" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+          <div class="skeleton h-16 w-full"></div>
+          <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="skeleton h-20 rounded-xl"></div>
+            <div class="skeleton h-20 rounded-xl"></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+          <div class="skeleton h-16 w-full"></div>
+          <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="skeleton h-20 rounded-xl"></div>
+            <div class="skeleton h-20 rounded-xl"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="kitchensFeed" class="space-y-4" aria-live="polite"></div>
+      <div id="scrollSentinel" aria-hidden="true"></div>
+      <div id="loadMoreHint" class="hidden text-center text-xs text-slate-400 py-2">Scroll karein aur meals load hote jayenge…</div>
+    </section>
+
+    <!-- ================= TAB 2: KITCHEN / RIDER ================= -->
+    <section id="tab-kitchen" class="tab-panel hidden space-y-4" role="tabpanel" aria-labelledby="nav-kitchen">
+
+      <div id="kitchenLoginCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">🔐 Home-Cook / Delivery Partner Login</h3>
+            <p class="text-xs text-slate-500">Apni Unique ID (e.g. HK-102938) aur 10-digit Mobile se login karein</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">ID + Mobile</span>
+        </div>
+        <form onsubmit="loginKitchenPartner(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <input id="loginIdInput" type="text" required placeholder="Unique ID (e.g. HK-123456)" aria-label="Unique ID" class="px-3 py-2.5 rounded-xl border border-slate-300 uppercase font-bold" />
+          <input id="loginMobileInput" type="tel" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="10-digit Mobile" aria-label="Mobile" class="px-3 py-2.5 rounded-xl border border-slate-300" />
+          <button type="submit" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-2.5 px-4 rounded-xl">Login →</button>
+        </form>
+      </div>
+
+      <div id="kitchenDashboard" class="hidden bg-white rounded-2xl p-4 shadow-sm border-2 border-orange-400 space-y-4">
+        <div class="flex items-center justify-between gap-2 border-b pb-3 flex-wrap">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="dashKitchenName" class="text-base font-black text-slate-900"></h3>
+              <span id="dashKitchenIdBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800"></span>
+              <span id="dashPassStatusBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <p id="dashKitchenMeta" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="logoutKitchenPartner()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl">Logout</button>
+        </div>
+
+        <div id="dashPassNotice" class="rounded-xl p-3 text-xs border"></div>
+
+        <!-- QR ID Card -->
+        <div class="bg-slate-50 border rounded-xl p-3 flex items-center gap-3 flex-wrap">
+          <div id="dashQrCode" class="bg-white p-2 rounded-lg border"></div>
+          <div class="text-xs">
+            <div class="font-extrabold text-slate-800">📱 Digital ID Card</div>
+            <p class="text-slate-500 mt-0.5">Customer is QR ko scan karke aapki kitchen details dekh sakte hain.</p>
+            <button type="button" onclick="printIdCard()" class="mt-1.5 bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">🖨️ Print ID Card</button>
+          </div>
+        </div>
+
+        <!-- RIDER DELIVERIES -->
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <h4 class="text-xs font-extrabold text-sky-900">🛵 Rider Deliveries — Customer Location</h4>
+            <span id="riderOrdersCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-200 text-sky-900">0 orders</span>
+          </div>
+          <div id="riderDeliveriesList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+        </div>
+
+        <!-- Meal Form -->
+        <form id="mealForm" onsubmit="saveMealItem(event)" class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <h4 id="mealFormTitle" class="font-extrabold text-slate-800">➕ Naya Meal / Tiffin Add Karein</h4>
+            <button type="button" onclick="resetMealForm()" class="text-slate-500 underline">Reset</button>
+          </div>
+          <input type="hidden" id="editMealId" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="mealNameInput" type="text" required maxlength="60" placeholder="Meal Naam" class="px-3 py-2 rounded-lg border bg-white" />
+            <select id="mealCatInput" class="px-3 py-2 rounded-lg border bg-white">
+              <option value="Home Veg Meal">Home Veg Meal</option>
+              <option value="Daily Tiffin">Daily Tiffin</option>
+              <option value="Non-Veg & Special">Non-Veg & Special</option>
+              <option value="Snacks & Sweets">Snacks & Sweets</option>
+            </select>
+            <input id="mealPriceInput" type="number" required min="1" max="100000" step="any" placeholder="Price" class="px-3 py-2 rounded-lg border bg-white" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="mealPhotoInput" type="url" placeholder="Photo URL (Optional)" class="px-3 py-2 rounded-lg border bg-white" />
+            <input id="mealDescInput" type="text" required maxlength="140" placeholder="Details (e.g. 5 Roti, Dal, Sabzi)" class="px-3 py-2 rounded-lg border bg-white" />
+          </div>
+
+          <div class="bg-white border border-dashed border-orange-300 rounded-lg p-2.5 space-y-1.5">
+            <label class="block font-bold text-slate-700">📷 Ya mobile gallery se photo chunein (auto-compress)</label>
+            <input id="mealFileInput" type="file" accept="image/*" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-orange-600 file:text-white hover:file:bg-orange-700" />
+            <div id="mealPhotoStatus" class="text-[11px] text-slate-500">Koi photo select nahi ki gayi.</div>
+            <div id="mealPreviewWrap" class="hidden">
+              <img id="mealPreviewImg" alt="preview" class="w-20 h-20 object-cover rounded-lg border" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl">💾 Save Meal Item</button>
+        </form>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold text-slate-800">🍲 Aapke Meals</h4>
+          <div id="dashMealsList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Registration -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">📝 Nayi Home-Kitchen / Rider ID Banayein</h3>
+          <p class="text-xs text-slate-500">Ghar se khana bechna ya deliver karna shuru karein — Post aur District zaroor bharein</p>
+        </div>
+        <form onsubmit="registerKitchenPartner(event)" class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Kitchen / Partner Naam *</label><input id="regKitchenName" type="text" required maxlength="60" placeholder="e.g. Ananya Ghar Ka Swad" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-bold text-slate-700 mb-1">WhatsApp / Sampark Mobile (10 ank) *</label><input id="regKitchenMobile" type="tel" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="10 digit mobile" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Post (Post Office / Area) *</label><input id="regKitchenPost" type="text" required maxlength="50" placeholder="e.g. Babunia / Siwan Bazar" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-bold text-slate-700 mb-1">District (Zila) *</label><input id="regKitchenDistrict" type="text" required maxlength="50" placeholder="e.g. Siwan" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">City / Town *</label><input id="regKitchenCity" type="text" required maxlength="40" placeholder="e.g. Siwan" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Country *</label><input id="regKitchenCountry" type="text" required maxlength="40" placeholder="e.g. India" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Currency *</label>
+              <select id="regKitchenCurrency" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="INR">₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block font-bold text-slate-700 mb-1">Role</label>
+              <select id="regKitchenRole" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <option value="Home Kitchen + Delivery">Home Kitchen + Delivery</option>
+                <option value="Home Kitchen Only (Pickup / Rider)">Home Kitchen Only</option>
+                <option value="Delivery Partner / Rider">Delivery Partner / Rider</option>
+              </select>
+            </div>
+            <div><label class="block font-bold text-slate-700 mb-1">Ghar / Shop Address *</label><input id="regKitchenAddress" type="text" required maxlength="120" placeholder="Mohalla / Ward / Landmark..." class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+          </div>
+          <button type="submit" class="w-full bg-gradient-to-r from-orange-600 to-amber-500 hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow">✨ Unique ID Banayein & Register</button>
+        </form>
+        <div id="regSuccessBox" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs space-y-1.5">
+          <div class="font-black text-emerald-900">🎉 Aapki ID Tayar Hai!</div>
+          <div>Unique ID: <span id="regGeneratedId" class="font-mono font-black text-base text-orange-700"></span></div>
+          <p class="text-emerald-800">Is ID + mobile se login karke meals add karein.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: BENEFIT ================= -->
+    <section id="tab-benefit" class="tab-panel hidden space-y-3" role="tabpanel" aria-labelledby="nav-benefit">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div>
+          <h3 class="text-base font-black text-slate-900">💼 Platform Benefit & Revenue Model</h3>
+          <p class="text-xs text-slate-500">Sustainable monetization overview</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-orange-50 border border-orange-200 rounded-xl p-3">
+            <div class="font-bold text-orange-800">1. Monthly Kitchen Pass</div>
+            <div class="text-lg font-black text-slate-900 mt-1">₹<span id="viewPassFee">299</span> / mo</div>
+            <p class="text-slate-600 mt-1">Har active kitchen se monthly pass fee.</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div class="font-bold text-amber-800">2. Featured Boost</div>
+            <div class="text-lg font-black text-slate-900 mt-1">₹<span id="viewBoostFee">149</span> / mo</div>
+            <p class="text-slate-600 mt-1">Top listing & Featured highlight add-on.</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="font-bold text-emerald-800">3. Per-Order Fee</div>
+            <div class="text-lg font-black text-slate-900 mt-1">₹<span id="viewOrderFee">5</span> / order</div>
+            <p class="text-slate-600 mt-1">Har tracked order par small tech fee.</p>
+          </div>
+        </div>
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2 text-xs">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <span class="font-extrabold text-amber-300">📊 Estimated Platform Benefit</span>
+            <span id="benefitCountsText" class="text-slate-300"></span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Active Kitchens</div><div id="estActiveKitchens" class="text-base font-black text-emerald-400">0</div></div>
+            <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Pass Revenue</div><div id="estPassRevenue" class="text-base font-black text-amber-300">₹0</div></div>
+            <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Boost Revenue</div><div id="estBoostRevenue" class="text-base font-black text-amber-300">₹0</div></div>
+            <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[11px] text-slate-300">Order Fee Total</div><div id="estOrderRevenue" class="text-base font-black text-sky-300">₹0</div></div>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-1 border-t border-white/10">Total Orders Tracked: <b id="estOrdersCount" class="text-white">0</b></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Cart Bar -->
+  <div id="cartBar" class="fixed bottom-0 inset-x-0 z-30 bg-slate-900 text-white px-3 py-2.5 shadow-2xl border-t border-slate-800" style="padding-bottom: max(0.625rem, env(safe-area-inset-bottom));">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <div class="text-xs text-slate-300"><span id="cartCountSpan">0</span> meals in cart</div>
+        <div class="text-base font-extrabold text-amber-400">Total: <span id="cartTotalSpan">₹0</span></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="clearCart()" id="clearCartBtn" class="hidden text-xs text-slate-400 hover:text-white underline">Clear</button>
+        <button type="button" onclick="openOrderModal()" id="orderBtn" disabled class="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-sm px-4 py-2.5 rounded-xl">Order on WhatsApp →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle" class="fixed inset-0 z-40 hidden bg-black/65 modal-scroll overflow-y-auto p-3">
+    <div class="max-w-lg mx-auto bg-white rounded-2xl shadow-xl overflow-hidden my-4">
+      <div class="bg-orange-600 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+        <h3 id="orderModalTitle" class="font-extrabold text-sm sm:text-base">🛒 Place Home-Food Order</h3>
+        <button type="button" onclick="closeOrderModal()" aria-label="Close" class="text-white font-bold text-lg">✕</button>
+      </div>
+      <form onsubmit="sendWhatsAppOrder(event)" class="p-4 space-y-3 text-xs">
+        <div id="orderCartSummary" class="bg-slate-50 border rounded-xl p-2.5 space-y-1 max-h-36 overflow-y-auto"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="ordCustName" type="text" required maxlength="40" placeholder="Aapka Naam *" aria-label="Your name" class="px-3 py-2 rounded-xl border border-slate-300" />
+          <input id="ordCustPhone" type="tel" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="10-digit Mobile *" aria-label="Your mobile" class="px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-bold text-slate-700">Delivery Address *</label>
+            <button type="button" onclick="grabOrderGps()" class="font-bold text-orange-600 hover:underline">📍 GPS Location</button>
+          </div>
+          <textarea id="ordCustAddress" rows="2" required maxlength="200" placeholder="Ghar / Room / Office address..." aria-label="Delivery address" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+          <div id="gpsStatus" class="text-[11px] text-emerald-700 mt-1 hidden"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="ordTimeSlot" aria-label="Delivery time" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="ASAP (Jaldee)">ASAP (Jaldee)</option>
+            <option value="Lunch Slot (12:00 PM - 2:30 PM)">Lunch Slot (12:00 PM - 2:30 PM)</option>
+            <option value="Dinner Slot (7:30 PM - 10:00 PM)">Dinner Slot (7:30 PM - 10:00 PM)</option>
+          </select>
+          <input id="ordNote" type="text" maxlength="80" placeholder="Taste note (e.g. Kam mirch)" aria-label="Order note" class="px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl">📲 WhatsApp Par Order Bhejein</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" class="fixed inset-0 z-50 hidden bg-black/70 modal-scroll overflow-y-auto p-3">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-4">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+        <h3 id="adminModalTitle" class="font-extrabold text-sm">🔐 Admin Control</h3>
+        <button type="button" onclick="closeAdminModal()" aria-label="Close" class="text-white font-bold text-lg">✕</button>
+      </div>
+      <div id="adminPinGate" class="p-5 text-center space-y-3 text-xs">
+        <p class="text-slate-600 font-semibold">Admin Security Code</p>
+        <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Security Code" aria-label="Admin PIN" class="w-44 mx-auto block text-center font-bold tracking-widest px-3 py-2 rounded-xl border border-slate-300" />
+        <p id="adminPinErr" class="text-red-600 font-bold hidden" role="alert">Galat security code!</p>
+        <button type="button" onclick="unlockAdminPanel()" class="bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-5 py-2 rounded-xl">Unlock</button>
+      </div>
+      <div id="adminBody" class="hidden p-4 space-y-4 text-xs">
+        <div class="bg-slate-50 border rounded-xl p-3 space-y-2.5">
+          <h4 class="font-extrabold text-slate-800">💰 Platform Benefit Rates</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div><label class="block font-semibold mb-1">Monthly Pass (₹)</label><input id="admPassFee" type="number" min="0" class="w-full px-2.5 py-1.5 rounded-lg border bg-white" /></div>
+            <div><label class="block font-semibold mb-1">Featured Boost (₹)</label><input id="admBoostFee" type="number" min="0" class="w-full px-2.5 py-1.5 rounded-lg border bg-white" /></div>
+            <div><label class="block font-semibold mb-1">Per-Order Fee (₹)</label><input id="admOrderFee" type="number" min="0" class="w-full px-2.5 py-1.5 rounded-lg border bg-white" /></div>
+            <div><label class="block font-semibold mb-1">Main WhatsApp</label><input id="admMainWa" type="tel" class="w-full px-2.5 py-1.5 rounded-lg border bg-white" /></div>
+          </div>
+          <button type="button" onclick="saveAdminBenefitSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl">💾 Save Settings</button>
+        </div>
+        <div class="space-y-2">
+          <h4 class="font-extrabold text-slate-800">🏪 Registered Kitchens / Riders</h4>
+          <div id="adminKitchensList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOD PHOTO ZOOM MODAL -->
+  <div id="photoZoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomPhotoTitle" class="fixed inset-0 z-50 hidden bg-black/90 flex flex-col justify-between p-3">
+    <div class="flex items-center justify-between gap-2 text-white px-1">
+      <div class="min-w-0">
+        <div id="zoomPhotoTitle" class="font-extrabold text-sm truncate"></div>
+        <div id="zoomPhotoPrice" class="text-xs text-amber-300 font-bold"></div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="adjustZoomStep(-0.5)" aria-label="Zoom out" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 font-black text-sm">−</button>
+        <span id="zoomLevelBadge" class="text-xs font-mono font-bold px-2 py-1 rounded bg-white/10">100%</span>
+        <button type="button" onclick="adjustZoomStep(0.5)" aria-label="Zoom in" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 font-black text-sm">+</button>
+        <button type="button" onclick="resetPhotoZoom()" class="px-2.5 h-8 rounded-lg bg-amber-500 text-slate-900 font-extrabold text-xs">Reset</button>
+        <button type="button" onclick="closePhotoZoom()" aria-label="Close zoom" class="w-8 h-8 rounded-lg bg-red-600 hover:bg-red-700 font-bold text-sm">✕</button>
+      </div>
+    </div>
+    <div id="zoomViewport" class="relative flex-1 my-3 rounded-2xl overflow-hidden bg-slate-950/70 flex items-center justify-center touch-none select-none">
+      <img id="zoomTargetImg" alt="Zoomed food" class="max-w-full max-h-full object-contain transition-transform duration-75 ease-out will-change-transform" />
+    </div>
+    <div class="text-center text-[11px] text-slate-300 pb-1">
+      2 ungliyon se <b>Pinch Zoom</b> ya <b>Double Tap</b> karein • Zoom par ungli se <b>Drag</b> karke ghumayein
+    </div>
+  </div>
+
+  <!-- ================= CORE APP LOGIC ================= -->
+  <script>
+    "use strict";
+
+    const ADMIN_PIN = "00769";
+    const STORAGE_KEY = "ghar_ka_khana_global_v4";
+    const CART_STORAGE_KEY = "ghar_ka_khana_cart_v1";
+    const ADMIN_SESSION_KEY = "gk_admin_unlocked";
+    const MEAL_BATCH_SIZE = 4;
+
+    const CURRENCY_META = {
+      INR: { symbol: "₹", rateFromINR: 1 },
+      USD: { symbol: "$", rateFromINR: 0.012 },
+      EUR: { symbol: "€", rateFromINR: 0.011 },
+      GBP: { symbol: "£", rateFromINR: 0.0095 }
+    };
+
+    const DEFAULT_KITCHENS = [
+      { id: "HK-100101", name: "Maa Ki Rasoi — Home Veg & Tiffin", mobile: "8797221991", post: "Babunia / Siwan Bazar", district: "Siwan", city: "Siwan", country: "India", currency: "INR", role: "Home Kitchen + Delivery", address: "Near Babunia More", active: true, featured: true, passPaid: true, createdAt: 1700000000000 },
+      { id: "HK-200202", name: "Coastal Home Tiffin & Meals", mobile: "8797221991", post: "Hampankatta", district: "Dakshina Kannada", city: "Mangaluru", country: "India", currency: "INR", role: "Home Kitchen + Delivery", address: "Hampankatta / Kadri", active: true, featured: false, passPaid: true, createdAt: 1700000000000 }
+    ];
+    const DEFAULT_MEALS = [
+      { id: "ML-1", kitchenId: "HK-100101", name: "Ghar Ka Veg Box", category: "Home Veg Meal", price: 99, desc: "5 Tawa Roti, Arhar Dal, Sabzi, Rice, Salad & Achar.", photo: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700&auto=format&fit=crop&q=70" },
+      { id: "ML-2", kitchenId: "HK-100101", name: "Student Tiffin Box", category: "Daily Tiffin", price: 85, desc: "5 Roti, Dal, Sabzi & Steamed Rice.", photo: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700&auto=format&fit=crop&q=70" },
+      { id: "ML-3", kitchenId: "HK-200202", name: "Home Style Combo", category: "Non-Veg & Special", price: 149, desc: "Homestyle curry, rice, roti & side.", photo: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=700&auto=format&fit=crop&q=70" }
+    ];
+    const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&auto=format&fit=crop&q=60";
+
+    function safeGetStorage(store, key) { try { return store.getItem(key); } catch { return null; } }
+    function safeSetStorage(store, key, val) { try { store.setItem(key, val); } catch {} }
+    function safeRemoveStorage(store, key) { try { store.removeItem(key); } catch {} }
+
+    const deepClone = (o) => (typeof structuredClone === "function" ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
+
+    function defaultAppState() {
+      return {
+        kitchens: deepClone(DEFAULT_KITCHENS),
+        meals: deepClone(DEFAULT_MEALS),
+        orders: [],
+        ordersCount: 0,
+        benefit: { passFee: 299, boostFee: 149, orderFee: 5, mainWhatsApp: "8797221991" }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = safeGetStorage(localStorage, STORAGE_KEY);
+        if (!raw) return defaultAppState();
+        const p = JSON.parse(raw);
+        const def = defaultAppState();
+        return {
+          ...def,
+          ...p,
+          kitchens: Array.isArray(p.kitchens) && p.kitchens.length ? p.kitchens : def.kitchens,
+          meals: Array.isArray(p.meals) && p.meals.length ? p.meals : def.meals,
+          orders: Array.isArray(p.orders) ? p.orders : [],
+          benefit: { ...def.benefit, ...(p.benefit || {}) }
+        };
+      } catch {
+        return defaultAppState();
+      }
+    }
+
+    function loadSavedCart() {
+      try {
+        const raw = safeGetStorage(localStorage, CART_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return {};
+        const clean = {};
+        for (const [k, v] of Object.entries(parsed)) {
+          const qty = Math.floor(Number(v) || 0);
+          if (qty > 0) clean[k] = qty;
+        }
+        return clean;
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCartLocal() {
+      safeSetStorage(localStorage, CART_STORAGE_KEY, JSON.stringify(cart));
+    }
+
+    let state = loadState();
+    let loggedInKitchenId = safeGetStorage(sessionStorage, "logged_kitchen_id") || "";
+    let selectedMealCat = "All";
+    let featuredOnly = false;
+    let viewCurrency = "INR";
+    let cart = loadSavedCart();
+    let adminUnlocked = safeGetStorage(sessionStorage, ADMIN_SESSION_KEY) === "1";
+    let visibleMealLimit = MEAL_BATCH_SIZE;
+    let lastSyncedAt = 0;
+    let customerLocationData = { address: "", lat: null, lng: null, mapsUrl: "" };
+    let pendingCompressedPhoto = "";
+    let loadMoreObserver = null;
+
+    let toastEl = null;
+    let toastTimer = null;
+    function showToast(msg, type = "info") {
+      if (!toastEl) {
+        toastEl = document.createElement("div");
+        toastEl.className = "toast";
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.className = "toast " + type;
+      requestAnimationFrame(() => toastEl.classList.add("show"));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function formatPrice(inrAmount) {
+      const meta = CURRENCY_META[viewCurrency] || CURRENCY_META.INR;
+      const num = Number(inrAmount || 0) * meta.rateFromINR;
+      return `${meta.symbol}${viewCurrency === "INR" ? Math.round(num) : num.toFixed(2)}`;
+    }
+
+    function isValidImageSource(src) {
+      if (!src) return true;
+      if (src.startsWith("data:image/")) return true;
+      try { const u = new URL(src); return u.protocol === "http:" || u.protocol === "https:"; } catch { return false; }
+    }
+
+    function fmtBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function getSellerPostDistrict(k) {
+      const items = [];
+      if (k.post) items.push(`Post: ${k.post}`);
+      if (k.district) items.push(`Dist: ${k.district}`);
+      if (k.city && k.city.toLowerCase() !== String(k.district || "").toLowerCase()) items.push(k.city);
+      if (k.country) items.push(k.country);
+      return items.join(" • ");
+    }
+
+    function getSellerShopBoxText(k) {
+      const parts = [];
+      if (k.address) parts.push(k.address);
+      if (k.post) parts.push(`Post: ${k.post}`);
+      if (k.district) parts.push(`Dist: ${k.district}`);
+      if (!k.address && !k.post && !k.district && k.city) parts.push(k.city);
+      return parts.join(", ");
+    }
+
+    function getContactWaLink(mobile, kitchenName, mealName = "") {
+      const digits = String(mobile || "").replace(/\D/g, "");
+      const waNum = digits.length > 10 ? digits : `91${digits.slice(-10)}`;
+      const msg = mealName
+        ? `Namaste ${kitchenName}, mujhe "${mealName}" ke baare mein sampark karna hai.`
+        : `Namaste ${kitchenName}, mujhe ghar ke khane/tiffin ke baare mein sampark karna hai.`;
+      return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function updateTopWhatsApp() {
+      const el = document.getElementById("topWaDisplay");
+      if (el) el.textContent = state.benefit.mainWhatsApp || "8797221991";
+    }
+
+    let saveTimer = null;
+    function scheduleLocalSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        safeSetStorage(localStorage, STORAGE_KEY, JSON.stringify(state));
+      }, 120);
+    }
+
+    let persistQueue = {};
+    let persistTimer = null;
+    async function persistState(path, val) {
+      lastSyncedAt = Date.now();
+      state[path] = val;
+      scheduleLocalSave();
+      persistQueue[path] = val;
+
+      const badge = document.getElementById("firebaseBadge");
+      if (badge && typeof window.firebasePushPath === "function") {
+        badge.textContent = "SYNCING…";
+        badge.className = "text-[10px] px-2 py-0.5 rounded-full font-bold bg-sky-500 text-white shrink-0";
+      }
+
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(flushPersist, 600);
+    }
+
+    async function flushPersist() {
+      if (typeof window.firebasePushPath !== "function") {
+        persistQueue = {};
+        const badge = document.getElementById("firebaseBadge");
+        if (badge) {
+          badge.textContent = "LOCAL MODE";
+          badge.className = "text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-500 text-slate-900 shrink-0";
+        }
+        return;
+      }
+      const payload = { ...persistQueue, _updatedAt: lastSyncedAt };
+      persistQueue = {};
+      const ok = await window.firebasePushPath(payload);
+      const badge = document.getElementById("firebaseBadge");
+      if (badge) {
+        badge.textContent = ok ? "FIREBASE LIVE" : "LOCAL MODE";
+        badge.className = `text-[10px] px-2 py-0.5 rounded-full font-bold ${ok ? "bg-emerald-500" : "bg-amber-500 text-slate-900"} text-white shrink-0`;
+      }
+    }
+
+    window.applyRemoteFirebaseState = function (val) {
+      if (!val || typeof val !== "object") return;
+      const remoteAt = Number(val._updatedAt || 0);
+      if (remoteAt && remoteAt < lastSyncedAt) return;
+      const def = defaultAppState();
+      state = {
+        ...def,
+        ...val,
+        kitchens: Array.isArray(val.kitchens) && val.kitchens.length ? val.kitchens : state.kitchens,
+        meals: Array.isArray(val.meals) && val.meals.length ? val.meals : state.meals,
+        orders: Array.isArray(val.orders) ? val.orders : (state.orders || []),
+        benefit: { ...def.benefit, ...(val.benefit || {}) }
+      };
+      scheduleLocalSave();
+      renderAll();
+    };
+
+    window.switchTab = function (tabName) {
+      document.querySelectorAll(".tab-panel").forEach((el) => el.classList.add("hidden"));
+      const panel = document.getElementById(`tab-${tabName}`);
+      if (panel) panel.classList.remove("hidden");
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.className = "nav-tab flex-1 py-2 text-xs font-extrabold border-b-2 border-transparent text-orange-100 hover:text-white";
+        btn.setAttribute("aria-selected", "false");
+      });
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = "nav-tab flex-1 py-2 text-xs font-extrabold border-b-2 border-amber-300 text-amber-200";
+        activeBtn.setAttribute("aria-selected", "true");
+      }
+      if (tabName === "bazaar") renderKitchensAndMeals();
+      if (tabName === "benefit") renderBenefitTab();
+      if (tabName === "kitchen") renderKitchenDashboard();
+    };
+
+    window.changeViewCurrency = function () {
+      const sel = document.getElementById("viewCurrencySelect");
+      if (sel) viewCurrency = sel.value;
+      renderKitchensAndMeals();
+      renderCart();
+      renderBenefitTab();
+    };
+
+    let filterDebounceTimer = null;
+    window.onFilterChange = function () {
+      clearTimeout(filterDebounceTimer);
+      filterDebounceTimer = setTimeout(() => {
+        visibleMealLimit = MEAL_BATCH_SIZE;
+        renderKitchensAndMeals();
+      }, 200);
+    };
+
+    window.selectMealCat = function (cat) {
+      selectedMealCat = cat;
+      document.querySelectorAll(".mcat-btn").forEach((b) => {
+        b.className = b.dataset.mcat === cat
+          ? "mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-orange-600 text-white whitespace-nowrap"
+          : "mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 whitespace-nowrap";
+      });
+      visibleMealLimit = MEAL_BATCH_SIZE;
+      renderKitchensAndMeals();
+    };
+
+    window.toggleFeaturedOnly = function () {
+      featuredOnly = !featuredOnly;
+      const btn = document.getElementById("featuredOnlyBtn");
+      if (btn) {
+        btn.className = featuredOnly
+          ? "px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white border border-amber-500 whitespace-nowrap"
+          : "px-3 py-1 rounded-full text-xs font-bold border border-amber-500 text-amber-700 bg-amber-50 whitespace-nowrap";
+        btn.setAttribute("aria-pressed", featuredOnly ? "true" : "false");
+      }
+      visibleMealLimit = MEAL_BATCH_SIZE;
+      renderKitchensAndMeals();
+    };
+
+    function getFilteredMeals() {
+      const q = (document.getElementById("searchMealInput")?.value || "").trim().toLowerCase();
+      const countryQ = (document.getElementById("filterCountryInput")?.value || "").trim().toLowerCase();
+
+      const kitchenMap = {};
+      for (const k of state.kitchens) {
+        if (k.active === false) continue;
+        if (featuredOnly && !k.featured) continue;
+        if (countryQ && !`${k.country} ${k.city} ${k.district || ""} ${k.post || ""}`.toLowerCase().includes(countryQ)) continue;
+        kitchenMap[k.id] = k;
+      }
+
+      const flatMeals = [];
+      for (const m of state.meals) {
+        const k = kitchenMap[m.kitchenId];
+        if (!k) continue;
+        if (selectedMealCat !== "All" && m.category !== selectedMealCat) continue;
+        if (q) {
+          const hay = `${m.name} ${m.desc} ${k.name} ${k.city} ${k.country} ${k.post || ""} ${k.district || ""} ${k.address || ""}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        flatMeals.push({ meal: m, kitchen: k });
+      }
+      flatMeals.sort((a, b) => (b.kitchen.featured ? 1 : 0) - (a.kitchen.featured ? 1 : 0));
+      return flatMeals;
+    }
+
+    function mealCardHTML(m, k) {
+      const qty = cart[m.id] || 0;
+      const photoSrc = (isValidImageSource(m.photo) && m.photo) ? m.photo : FALLBACK_IMG;
+      const priceStr = formatPrice(m.price);
+      const sellerShopBox = getSellerShopBoxText(k) || `${k.city}, ${k.country}`;
+      const sellerMapQuery = `${k.address || ""} ${k.post || ""} ${k.district || ""} ${k.city || ""} ${k.country || ""}`.trim();
+      const sellerMapUrl = k.mapsUrl ||
+        (k.lat != null && k.lng != null ? `https://www.google.com/maps?q=${k.lat},${k.lng}`
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sellerMapQuery)}`);
+
+      return `
+        <div class="border border-slate-200 rounded-xl p-2.5 flex gap-2.5 items-center justify-between bg-slate-50/50">
+          <div class="flex gap-2.5 items-center min-w-0">
+            <img
+              src="${esc(photoSrc)}"
+              alt="${esc(m.name)}"
+              loading="lazy"
+              decoding="async"
+              data-zoom-meal="${esc(m.id)}"
+              class="meal-thumb w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-200 cursor-zoom-in"
+              onerror="this.src='${FALLBACK_IMG}'"
+            />
+            <div class="min-w-0">
+              <div class="font-extrabold text-xs text-slate-900 truncate">${esc(m.name)}</div>
+              <div class="text-[11px] text-slate-500 line-clamp-2">${esc(m.desc)}</div>
+              <div class="text-xs font-black text-orange-600 mt-0.5">${priceStr}</div>
+            </div>
+          </div>
+          <div class="shrink-0 flex flex-col items-end gap-1 max-w-[140px] text-right">
+            <div class="w-full bg-amber-50 border border-amber-200/90 rounded-lg px-2 py-1 text-[10px] leading-tight text-slate-700">
+              <div class="font-extrabold text-amber-900 truncate">🏪 Banta Hai:</div>
+              <div class="line-clamp-2 text-slate-600">${esc(sellerShopBox)}</div>
+              <a href="${esc(sellerMapUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-0.5 font-bold text-orange-600 hover:underline">📍 Shop Map</a>
+            </div>
+            <div data-meal-qty="${esc(m.id)}" class="w-full">
+              ${qty === 0
+                ? `<button type="button" data-add="${esc(m.id)}" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl w-full">+ Add</button>`
+                : `<div class="flex items-center justify-between gap-1.5 bg-orange-100 rounded-xl px-2 py-1 w-full">
+                    <button type="button" data-dec="${esc(m.id)}" aria-label="Decrease" class="w-5 h-5 rounded bg-white font-black text-orange-700">−</button>
+                    <span class="font-black text-xs">${qty}</span>
+                    <button type="button" data-inc="${esc(m.id)}" aria-label="Increase" class="w-5 h-5 rounded bg-orange-700 font-black text-white">+</button>
+                  </div>`
+              }
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function kitchenCardHTML(k, meals) {
+      const sellerLocLine = getSellerPostDistrict(k);
+      const waContactUrl = getContactWaLink(k.mobile, k.name);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-extrabold text-sm sm:text-base">${esc(k.name)}</h3>
+                ${k.featured ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">★ FEATURED</span>` : ""}
+              </div>
+              <p class="text-[11px] text-slate-300">📍 ${esc(sellerLocLine)} • ${esc(k.role)} • ID: <span class="font-mono">${esc(k.id)}</span></p>
+              <div class="flex items-center gap-2 pt-1 flex-wrap text-[11px]">
+                <a href="tel:${esc(k.mobile)}" class="bg-white/15 hover:bg-white/25 text-white font-bold px-2.5 py-0.5 rounded-lg">📞 Sampark: ${esc(k.mobile)}</a>
+                <a href="${esc(waContactUrl)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-500/90 hover:bg-emerald-500 text-white font-bold px-2.5 py-0.5 rounded-lg">💬 WhatsApp</a>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Active</span>
+          </div>
+          <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${meals.map((m) => mealCardHTML(m, k)).join("")}
+          </div>
+        </div>`;
+    }
+
+    function renderKitchensAndMeals() {
+      const feed = document.getElementById("kitchensFeed");
+      const hint = document.getElementById("loadMoreHint");
+      const skeleton = document.getElementById("feedSkeleton");
+      if (!feed) return;
+
+      if (skeleton) skeleton.remove();
+
+      const allFiltered = getFilteredMeals();
+      const toShow = allFiltered.slice(0, visibleMealLimit);
+
+      if (!allFiltered.length) {
+        feed.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border">Koi active home-kitchen ya meal nahi mila.</div>`;
+        if (hint) hint.classList.add("hidden");
+        return;
+      }
+
+      const grouped = {};
+      for (const { meal, kitchen } of toShow) {
+        if (!grouped[kitchen.id]) grouped[kitchen.id] = { kitchen, meals: [] };
+        grouped[kitchen.id].meals.push(meal);
+      }
+
+      feed.innerHTML = Object.values(grouped).map(({ kitchen, meals }) => kitchenCardHTML(kitchen, meals)).join("");
+
+      if (hint) {
+        if (visibleMealLimit < allFiltered.length) {
+          hint.classList.remove("hidden");
+          hint.textContent = `Aur ${allFiltered.length - visibleMealLimit} meals hain — scroll karein…`;
+        } else {
+          hint.classList.add("hidden");
+        }
+      }
+    }
+
+    function updateCartButtons(mealId) {
+      const qty = cart[mealId] || 0;
+      const wraps = document.querySelectorAll(`[data-meal-qty="${CSS.escape(mealId)}"]`);
+      wraps.forEach((wrap) => {
+        wrap.innerHTML = qty === 0
+          ? `<button type="button" data-add="${esc(mealId)}" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl w-full">+ Add</button>`
+          : `<div class="flex items-center justify-between gap-1.5 bg-orange-100 rounded-xl px-2 py-1 w-full">
+              <button type="button" data-dec="${esc(mealId)}" aria-label="Decrease" class="w-5 h-5 rounded bg-white font-black text-orange-700">−</button>
+              <span class="font-black text-xs">${qty}</span>
+              <button type="button" data-inc="${esc(mealId)}" aria-label="Increase" class="w-5 h-5 rounded bg-orange-700 font-black text-white">+</button>
+            </div>`;
+      });
+    }
+
+    function addMealToCart(mealId) {
+      const meal = state.meals.find((m) => m.id === mealId);
+      if (!meal) return;
+      const kitchen = state.kitchens.find((k) => k.id === meal.kitchenId);
+      if (!kitchen || kitchen.active === false) { showToast("Yeh kitchen abhi active nahi hai.", "error"); return; }
+      cart[mealId] = (cart[mealId] || 0) + 1;
+      saveCartLocal();
+      updateCartButtons(mealId);
+      renderCart();
+    }
+
+    function changeMealQty(mealId, delta) {
+      const next = Math.max(0, (cart[mealId] || 0) + delta);
+      if (next === 0) delete cart[mealId]; else cart[mealId] = next;
+      saveCartLocal();
+      updateCartButtons(mealId);
+      renderCart();
+    }
+
+    window.clearCart = function () {
+      const ids = Object.keys(cart);
+      cart = {};
+      saveCartLocal();
+      ids.forEach(updateCartButtons);
+      renderCart();
+    };
+
+    function renderCart() {
+      const count = Object.values(cart).reduce((a, b) => a + b, 0);
+      const total = Object.entries(cart).reduce((sum, [id, qty]) => {
+        const m = state.meals.find((x) => x.id === id);
+        return sum + (m ? m.price * qty : 0);
+      }, 0);
+      const cEl = document.getElementById("cartCountSpan");
+      const tEl = document.getElementById("cartTotalSpan");
+      if (cEl) cEl.textContent = count;
+      if (tEl) tEl.textContent = formatPrice(total);
+      const orderBtn = document.getElementById("orderBtn");
+      const clearBtn = document.getElementById("clearCartBtn");
+      if (orderBtn) orderBtn.disabled = count === 0;
+      if (clearBtn) clearBtn.classList.toggle("hidden", count === 0);
+    }
+
+    document.getElementById("kitchensFeed")?.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-zoom-meal]");
+      if (!t) return;
+      if (t.dataset.add) addMealToCart(t.dataset.add);
+      else if (t.dataset.inc) changeMealQty(t.dataset.inc, 1);
+      else if (t.dataset.dec) changeMealQty(t.dataset.dec, -1);
+      else if (t.dataset.zoomMeal) {
+        const m = state.meals.find((x) => x.id === t.dataset.zoomMeal);
+        if (!m) return;
+        const src = (isValidImageSource(m.photo) && m.photo) ? m.photo : FALLBACK_IMG;
+        window.openFoodPhotoZoom(src, m.name, formatPrice(m.price));
+      }
+    });
+
+    function setupInfiniteScroll() {
+      const sentinel = document.getElementById("scrollSentinel");
+      if (!sentinel || typeof IntersectionObserver === "undefined") return;
+      if (loadMoreObserver) loadMoreObserver.disconnect();
+      loadMoreObserver = new IntersectionObserver((entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        const all = getFilteredMeals();
+        if (visibleMealLimit >= all.length) return;
+        visibleMealLimit += MEAL_BATCH_SIZE;
+        renderKitchensAndMeals();
+      }, { rootMargin: "300px" });
+      loadMoreObserver.observe(sentinel);
+    }
+
+    const zoomState = { scale: 1, posX: 0, posY: 0, startX: 0, startY: 0, initialPinchDist: 0, initialPinchScale: 1, lastTapTime: 0, isPanning: false };
+
+    function applyPhotoTransform() {
+      const img = document.getElementById("zoomTargetImg");
+      const badge = document.getElementById("zoomLevelBadge");
+      if (!img) return;
+      img.style.transform = `translate(${zoomState.posX}px, ${zoomState.posY}px) scale(${zoomState.scale})`;
+      if (badge) badge.textContent = `${Math.round(zoomState.scale * 100)}%`;
+    }
+
+    window.resetPhotoZoom = function () {
+      zoomState.scale = 1; zoomState.posX = 0; zoomState.posY = 0;
+      applyPhotoTransform();
+    };
+
+    window.adjustZoomStep = function (delta) {
+      zoomState.scale = Math.min(4, Math.max(1, Number((zoomState.scale + delta).toFixed(2))));
+      if (zoomState.scale === 1) { zoomState.posX = 0; zoomState.posY = 0; }
+      applyPhotoTransform();
+    };
+
+    window.openFoodPhotoZoom = function (src, title, priceText) {
+      const modal = document.getElementById("photoZoomModal");
+      const img = document.getElementById("zoomTargetImg");
+      if (!modal || !img) return;
+      img.src = src;
+      document.getElementById("zoomPhotoTitle").textContent = title || "Food Photo";
+      document.getElementById("zoomPhotoPrice").textContent = priceText || "";
+      window.resetPhotoZoom();
+      modal.classList.remove("hidden");
+    };
+
+    window.closePhotoZoom = function () {
+      document.getElementById("photoZoomModal")?.classList.add("hidden");
+      window.resetPhotoZoom();
+    };
+
+    function getTouchDistance(t1, t2) {
+      return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+    }
+
+    function initZoomGestures() {
+      const viewport = document.getElementById("zoomViewport");
+      if (!viewport) return;
+
+      viewport.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          zoomState.isPanning = false;
+          zoomState.initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+          zoomState.initialPinchScale = zoomState.scale;
+        } else if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - zoomState.lastTapTime < 280) {
+            if (zoomState.scale > 1.1) window.resetPhotoZoom();
+            else { zoomState.scale = 2.5; applyPhotoTransform(); }
+            zoomState.lastTapTime = 0;
+            return;
+          }
+          zoomState.lastTapTime = now;
+          if (zoomState.scale > 1) {
+            zoomState.isPanning = true;
+            zoomState.startX = e.touches[0].clientX - zoomState.posX;
+            zoomState.startY = e.touches[0].clientY - zoomState.posY;
+          }
+        }
+      }, { passive: true });
+
+      viewport.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          const dist = getTouchDistance(e.touches[0], e.touches[1]);
+          if (zoomState.initialPinchDist > 0) {
+            zoomState.scale = Math.min(4, Math.max(1, Number((zoomState.initialPinchScale * (dist / zoomState.initialPinchDist)).toFixed(2))));
+            if (zoomState.scale === 1) { zoomState.posX = 0; zoomState.posY = 0; }
+            applyPhotoTransform();
+          }
+        } else if (e.touches.length === 1 && zoomState.isPanning && zoomState.scale > 1) {
+          e.preventDefault();
+          const maxOffset = 180 * (zoomState.scale - 1);
+          zoomState.posX = Math.min(maxOffset, Math.max(-maxOffset, e.touches[0].clientX - zoomState.startX));
+          zoomState.posY = Math.min(maxOffset, Math.max(-maxOffset, e.touches[0].clientY - zoomState.startY));
+          applyPhotoTransform();
+        }
+      }, { passive: false });
+
+      viewport.addEventListener("touchend", (e) => {
+        if (e.touches.length < 2) zoomState.initialPinchDist = 0;
+        if (e.touches.length === 0) zoomState.isPanning = false;
+      }, { passive: true });
+    }
+
+    window.openOrderModal = function () {
+      const count = Object.values(cart).reduce((a, b) => a + b, 0);
+      if (count === 0) { showToast("Pehle kuch meals cart mein add karein.", "error"); return; }
+      const summary = document.getElementById("orderCartSummary");
+      summary.innerHTML = Object.entries(cart).map(([id, qty]) => {
+        const m = state.meals.find((x) => x.id === id);
+        if (!m) return "";
+        return `<div class="flex justify-between gap-2"><span>${esc(m.name)} × ${qty}</span><span class="font-bold">${formatPrice(m.price * qty)}</span></div>`;
+      }).join("") || "<p>No items</p>";
+      customerLocationData = { address: "", lat: null, lng: null, mapsUrl: "" };
+      document.getElementById("gpsStatus")?.classList.add("hidden");
+      document.getElementById("orderModal")?.classList.remove("hidden");
+      setTimeout(() => document.getElementById("ordCustName")?.focus(), 50);
+    };
+
+    window.closeOrderModal = function () {
+      document.getElementById("orderModal")?.classList.add("hidden");
+    };
+
+    window.grabOrderGps = function () {
+      if (!navigator.geolocation) { showToast("Is browser mein GPS available nahi hai.", "error"); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+          customerLocationData = { ...customerLocationData, lat, lng, mapsUrl };
+          const addrEl = document.getElementById("ordCustAddress");
+          if (addrEl && !addrEl.value.trim()) addrEl.value = `GPS Location (${lat}, ${lng})`;
+          const status = document.getElementById("gpsStatus");
+          if (status) {
+            status.textContent = `✅ GPS captured: ${lat}, ${lng} — Maps link attached.`;
+            status.classList.remove("hidden");
+          }
+        },
+        (err) => showToast("GPS location nahi mil saki: " + err.message, "error"),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    };
+
+    window.sendWhatsAppOrder = async function (e) {
+      e.preventDefault();
+      const name = (document.getElementById("ordCustName")?.value || "").trim();
+      const phone = (document.getElementById("ordCustPhone")?.value || "").trim();
+      const address = (document.getElementById("ordCustAddress")?.value || "").trim();
+      const slot = document.getElementById("ordTimeSlot")?.value || "";
+      const note = (document.getElementById("ordNote")?.value || "").trim();
+
+      if (!/^\d{10}$/.test(phone)) { showToast("10-digit mobile number sahi darj karein.", "error"); return; }
+
+      customerLocationData.address = address;
+      const mapsUrl = customerLocationData.mapsUrl ||
+        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+      const kitchenIds = new Set();
+      let total = 0;
+      const lines = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const m = state.meals.find((x) => x.id === id);
+        if (!m) continue;
+        kitchenIds.add(m.kitchenId);
+        total += m.price * qty;
+        const k = state.kitchens.find((x) => x.id === m.kitchenId);
+        lines.push(`• ${m.name} × ${qty} = ${formatPrice(m.price * qty)} (${k ? k.name : ""})`);
+      }
+
+      let target = state.benefit.mainWhatsApp || "8797221991";
+      if (kitchenIds.size === 1) {
+        const k = state.kitchens.find((x) => x.id === [...kitchenIds][0]);
+        if (k && k.mobile) target = k.mobile;
+      }
+
+      const orderRecord = {
+        id: "ORD-" + Date.now().toString(36).toUpperCase(),
+        kitchenIds: [...kitchenIds],
+        customerName: name,
+        customerPhone: phone,
+        slot, note,
+        items: Object.entries(cart).map(([id, qty]) => {
+          const m = state.meals.find((x) => x.id === id);
+          return m ? { mealId: id, name: m.name, qty, price: m.price, kitchenId: m.kitchenId } : null;
+        }).filter(Boolean),
+        total,
+        location: { address, lat: customerLocationData.lat, lng: customerLocationData.lng, mapsUrl },
+        createdAt: Date.now()
+      };
+
+      state.orders = Array.isArray(state.orders) ? state.orders : [];
+      state.orders.unshift(orderRecord);
+      state.ordersCount = Number(state.ordersCount || 0) + 1;
+
+      const orderFee = Number(state.benefit.orderFee || 0);
+      const riderBlock = [
+        "📍 *RIDER DELIVERY LOCATION*",
+        `Address: ${address}`,
+        customerLocationData.lat != null && customerLocationData.lng != null ? `GPS: ${customerLocationData.lat}, ${customerLocationData.lng}` : "",
+        `Google Maps: ${mapsUrl}`,
+        `Customer Mobile: ${phone}`,
+        `Delivery Slot: ${slot}`
+      ].filter(Boolean).join("\n");
+
+      const msg = [
+        "*🍱 Naya Order — Ghar Ka Khana Global*",
+        `Order ID: ${orderRecord.id}`, "",
+        `👤 ${name}`,
+        `📱 ${phone}`, "",
+        "*Items:*", ...lines, "",
+        `*Subtotal: ${formatPrice(total)}*`,
+        `Platform Fee: ${formatPrice(orderFee)}`,
+        `*Total: ${formatPrice(total + orderFee)}*`, "",
+        note ? `📝 Note: ${note}` : "", "",
+        riderBlock, "",
+        "Kripya order confirm karein. Dhanyavaad! 🙏"
+      ].filter(Boolean).join("\n");
+
+      const digits = target.replace(/\D/g, "");
+      const waNumber = digits.length > 10 ? digits : `91${digits.slice(-10)}`;
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+
+      cart = {};
+      saveCartLocal();
+      renderCart();
+      renderKitchensAndMeals();
+      renderKitchenDashboard();
+      window.closeOrderModal();
+      e.target.reset();
+      customerLocationData = { address: "", lat: null, lng: null, mapsUrl: "" };
+
+      persistState("orders", state.orders);
+      persistState("ordersCount", state.ordersCount);
+    };
+
+    async function compressImage(file, maxWidth = 640, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width; canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({ dataUrl, compressedBytes: Math.round((dataUrl.length * 3) / 4), width, height });
+          };
+          img.onerror = () => reject(new Error("Image load failed"));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("FileReader error"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.addEventListener("change", async (e) => {
+      if (e.target.id !== "mealFileInput") return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById("mealPhotoStatus");
+      const preview = document.getElementById("mealPreviewWrap");
+      const img = document.getElementById("mealPreviewImg");
+      const urlInput = document.getElementById("mealPhotoInput");
+      if (status) status.textContent = `⏳ Compressing ${fmtBytes(file.size)}…`;
+      try {
+        const { dataUrl, compressedBytes, width, height } = await compressImage(file);
+        pendingCompressedPhoto = dataUrl;
+        if (urlInput) urlInput.value = "";
+        if (status) status.innerHTML = `✅ Compressed: <b>${fmtBytes(file.size)}</b> → <b>${fmtBytes(compressedBytes)}</b> (${width}×${height}, JPEG 65%)`;
+        if (img) img.src = dataUrl;
+        if (preview) preview.classList.remove("hidden");
+      } catch {
+        if (status) status.textContent = "❌ Photo compress nahi ho payi, dobara try karein.";
+        pendingCompressedPhoto = "";
+      }
+    });
+
+    window.registerKitchenPartner = async function (e) {
+      e.preventDefault();
+      const name = (document.getElementById("regKitchenName")?.value || "").trim();
+      const mobile = (document.getElementById("regKitchenMobile")?.value || "").trim();
+      const post = (document.getElementById("regKitchenPost")?.value || "").trim();
+      const district = (document.getElementById("regKitchenDistrict")?.value || "").trim();
+      const city = (document.getElementById("regKitchenCity")?.value || "").trim();
+      const country = (document.getElementById("regKitchenCountry")?.value || "").trim();
+      const currency = document.getElementById("regKitchenCurrency")?.value || "INR";
+      const role = document.getElementById("regKitchenRole")?.value || "Home Kitchen + Delivery";
+      const address = (document.getElementById("regKitchenAddress")?.value || "").trim();
+
+      if (!/^\d{10}$/.test(mobile)) { showToast("10-digit mobile sahi darj karein.", "error"); return; }
+      if (state.kitchens.some((k) => k.mobile === mobile && k.name.toLowerCase() === name.toLowerCase())) {
+        showToast("Yeh naam + mobile pehle se registered hai.", "error"); return;
+      }
+
+      const newId = "HK-" + String(Math.floor(100000 + Math.random() * 900000));
+      const newKitchen = { id: newId, name, mobile, post, district, city, country, currency, role, address, active: true, featured: false, passPaid: true, createdAt: Date.now() };
+      state.kitchens.unshift(newKitchen);
+      await persistState("kitchens", state.kitchens);
+
+      document.getElementById("regGeneratedId").textContent = newId;
+      document.getElementById("regSuccessBox").classList.remove("hidden");
+      document.getElementById("loginIdInput").value = newId;
+      document.getElementById("loginMobileInput").value = mobile;
+      e.target.reset();
+      renderAll();
+      showToast("ID ban gayi! Ab login karein.", "success");
+    };
+
+    window.loginKitchenPartner = function (e) {
+      e.preventDefault();
+      const idVal = (document.getElementById("loginIdInput")?.value || "").trim().toUpperCase();
+      const mobVal = (document.getElementById("loginMobileInput")?.value || "").trim();
+      const found = state.kitchens.find((k) => k.id.toUpperCase() === idVal && String(k.mobile).trim() === mobVal);
+      if (!found) { showToast("Galat Unique ID ya Mobile!", "error"); return; }
+      loggedInKitchenId = found.id;
+      safeSetStorage(sessionStorage, "logged_kitchen_id", found.id);
+      renderKitchenDashboard();
+      showToast("Login successful!", "success");
+    };
+
+    window.logoutKitchenPartner = function () {
+      loggedInKitchenId = "";
+      safeRemoveStorage(sessionStorage, "logged_kitchen_id");
+      resetMealForm();
+      renderKitchenDashboard();
+    };
+
+    function renderKitchenDashboard() {
+      const dash = document.getElementById("kitchenDashboard");
+      if (!dash) return;
+      const k = state.kitchens.find((x) => x.id === loggedInKitchenId);
+      if (!k) { dash.classList.add("hidden"); return; }
+      dash.classList.remove("hidden");
+
+      document.getElementById("dashKitchenName").textContent = k.name;
+      document.getElementById("dashKitchenIdBadge").textContent = k.id;
+      document.getElementById("dashKitchenMeta").textContent = `📱 ${k.mobile} • 📍 ${getSellerPostDistrict(k)} • ${k.role}`;
+
+      const badge = document.getElementById("dashPassStatusBadge");
+      const notice = document.getElementById("dashPassNotice");
+      if (k.active !== false) {
+        badge.textContent = "ACTIVE PASS";
+        badge.className = "text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        notice.className = "rounded-xl p-3 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900";
+        notice.innerHTML = `<b>Pass: Active</b> — Meals bazaar mein live hain. Orders seedha aapke WhatsApp (<b>${esc(k.mobile)}</b>) par aayenge.`;
+      } else {
+        badge.textContent = "INACTIVE / RENEW";
+        badge.className = "text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700";
+        notice.className = "rounded-xl p-3 text-xs border bg-red-50 border-red-200 text-red-900";
+        notice.innerHTML = `<b>Pass: Inactive</b> — Renew karein. Admin: <b>${esc(state.benefit.mainWhatsApp || "8797221991")}</b>`;
+      }
+
+      const qrEl = document.getElementById("dashQrCode");
+      qrEl.innerHTML = "";
+      try {
+        if (typeof window.QRCode === "function") {
+          new window.QRCode(qrEl, {
+            text: `Ghar Ka Khana Global | ID: ${k.id} | ${k.name} | ${getSellerPostDistrict(k)} | ${k.mobile}`,
+            width: 80, height: 80,
+            colorDark: "#0f172a", colorLight: "#ffffff"
+          });
+        } else {
+          qrEl.textContent = k.id;
+        }
+      } catch { qrEl.textContent = k.id; }
+
+      const mealsListEl = document.getElementById("dashMealsList");
+      const myMeals = state.meals.filter((m) => m.kitchenId === k.id);
+      mealsListEl.innerHTML = myMeals.length
+        ? myMeals.map((m) => `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border rounded-xl p-2.5">
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-800 truncate">${esc(m.name)} — ${formatPrice(m.price)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${esc(m.category)} • ${esc(m.desc)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="editMealItem('${esc(m.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold">Edit</button>
+                <button type="button" onclick="deleteMealItem('${esc(m.id)}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 font-bold">Del</button>
+              </div>
+            </div>`).join("")
+        : `<p class="text-slate-400">Abhi koi meal add nahi hai.</p>`;
+
+      renderRiderDeliveries(k);
+    }
+
+    function renderRiderDeliveries(kitchen) {
+      const container = document.getElementById("riderDeliveriesList");
+      const countEl = document.getElementById("riderOrdersCount");
+      if (!container) return;
+
+      const allOrders = Array.isArray(state.orders) ? state.orders : [];
+      const isDedicatedRider = String(kitchen.role || "").toLowerCase().includes("delivery partner / rider");
+      const visibleOrders = isDedicatedRider
+        ? allOrders
+        : allOrders.filter((ord) => Array.isArray(ord.kitchenIds) && ord.kitchenIds.includes(kitchen.id));
+
+      countEl.textContent = `${visibleOrders.length} orders`;
+
+      if (!visibleOrders.length) {
+        container.innerHTML = `<p class="text-slate-400 text-xs">Abhi koi delivery order record nahi hai. Jab customer order karega, uska address + Google Maps link yahan dikhega.</p>`;
+        return;
+      }
+
+      container.innerHTML = visibleOrders.slice(0, 15).map((ord) => {
+        const loc = ord.location || {};
+        const mapLink = loc.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.address || kitchen.city || "")}`;
+        return `
+          <div class="border border-sky-200 rounded-xl p-3 bg-white space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-extrabold text-slate-900">${esc(ord.customerName)} • ${esc(ord.customerPhone)}</span>
+              <span class="text-[11px] font-bold text-orange-700">${esc(ord.slot || "")}</span>
+            </div>
+            <div class="text-slate-700">📍 <b>Address:</b> ${esc(loc.address || "Not provided")}</div>
+            ${loc.lat != null && loc.lng != null ? `<div class="text-[11px] text-slate-500 font-mono">GPS: ${loc.lat}, ${loc.lng}</div>` : ""}
+            <div class="flex items-center gap-2 pt-1 flex-wrap">
+              <a href="${esc(mapLink)}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg">🗺️ Open in Maps</a>
+              <button type="button" data-copy-loc="${esc(ord.customerName)} (${esc(ord.customerPhone)}) — ${esc(loc.address || "")} — ${esc(mapLink)}" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 py-1.5 rounded-lg">📋 Copy Location</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    document.getElementById("riderDeliveriesList")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-copy-loc]");
+      if (!btn) return;
+      const text = btn.dataset.copyLoc;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Customer location copy ho gayi!", "success")).catch(() => showToast(text, "info"));
+      } else {
+        showToast(text, "info");
+      }
+    });
+
+    window.printIdCard = function () {
+      const k = state.kitchens.find((x) => x.id === loggedInKitchenId);
+      if (!k) return;
+      const w = window.open("", "_blank");
+      if (!w) { showToast("Popup blocked.", "error"); return; }
+      const html = `<!DOCTYPE html><html><head><title>ID — ${esc(k.id)}</title>
+        <style>body{font-family:system-ui;padding:20px;background:#f8fafc}
+        .card{border:2px solid #ea580c;border-radius:12px;padding:16px;max-width:360px;background:#fff}
+        .id{font-family:monospace;font-size:18px;font-weight:bold;color:#ea580c}
+        .qr{float:right}</style></head><body>
+        <div class="card"><div class="qr" id="qr"></div>
+        <h2 style="margin:0">🍱 Ghar Ka Khana Global</h2>
+        <p style="margin:4px 0;font-size:13px;color:#64748b">Home Kitchen / Delivery Partner</p>
+        <div class="id">${esc(k.id)}</div>
+        <p style="margin:6px 0"><b>${esc(k.name)}</b></p>
+        <p style="margin:2px 0;font-size:12px">📍 ${esc(getSellerPostDistrict(k))}</p>
+        <p style="margin:2px 0;font-size:12px">📱 ${esc(k.mobile)}</p>
+        <p style="margin:2px 0;font-size:12px">${esc(k.role)}</p></div>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+        <script>if(typeof QRCode==="function"){new QRCode(document.getElementById('qr'),{text:${JSON.stringify(`Ghar Ka Khana Global | ID: ${k.id} | ${k.name} | ${k.mobile}`)},width:80,height:80});}setTimeout(()=>window.print(),500);<\/script>
+        </body></html>`;
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+    };
+
+    window.resetMealForm = function () {
+      document.getElementById("editMealId").value = "";
+      document.getElementById("mealFormTitle").textContent = "➕ Naya Meal / Tiffin Add Karein";
+      document.getElementById("mealForm").reset();
+      pendingCompressedPhoto = "";
+      document.getElementById("mealPhotoStatus").textContent = "Koi photo select nahi ki gayi.";
+      document.getElementById("mealPreviewWrap").classList.add("hidden");
+    };
+
+    window.saveMealItem = async function (e) {
+      e.preventDefault();
+      if (!loggedInKitchenId) { showToast("Pehle login karein.", "error"); return; }
+      const editId = document.getElementById("editMealId").value || "";
+      const name = (document.getElementById("mealNameInput")?.value || "").trim();
+      const category = document.getElementById("mealCatInput")?.value || "Home Veg Meal";
+      const price = Number(document.getElementById("mealPriceInput")?.value || 0);
+      const urlPhoto = (document.getElementById("mealPhotoInput")?.value || "").trim();
+      const desc = (document.getElementById("mealDescInput")?.value || "").trim();
+
+      if (!name || !desc || !price || price <= 0) { showToast("Required fields bharein.", "error"); return; }
+      if (urlPhoto && !isValidImageSource(urlPhoto)) { showToast("Photo URL valid nahi hai.", "error"); return; }
+
+      const photo = pendingCompressedPhoto || urlPhoto;
+
+      if (editId) {
+        const idx = state.meals.findIndex((m) => m.id === editId);
+        if (idx === -1) return;
+        state.meals[idx] = { ...state.meals[idx], name, category, price, photo, desc };
+      } else {
+        state.meals.push({ id: "ML-" + Date.now().toString(36) + Math.floor(Math.random() * 999), kitchenId: loggedInKitchenId, name, category, price, photo, desc });
+      }
+      await persistState("meals", state.meals);
+      resetMealForm();
+      renderKitchensAndMeals();
+      if (loggedInKitchenId) renderKitchenDashboard();
+      showToast(editId ? "Meal update ho gaya!" : "Meal add ho gaya!", "success");
+    };
+
+    window.editMealItem = function (mealId) {
+      const m = state.meals.find((x) => x.id === mealId);
+      if (!m) return;
+      document.getElementById("editMealId").value = m.id;
+      document.getElementById("mealNameInput").value = m.name;
+      document.getElementById("mealCatInput").value = m.category;
+      document.getElementById("mealPriceInput").value = m.price;
+      document.getElementById("mealDescInput").value = m.desc;
+      if (m.photo?.startsWith("data:image/")) {
+        pendingCompressedPhoto = m.photo;
+        document.getElementById("mealPhotoInput").value = "";
+        document.getElementById("mealPhotoStatus").innerHTML = `✅ Existing compressed photo retained (${fmtBytes(Math.round((m.photo.length * 3) / 4))})`;
+        document.getElementById("mealPreviewImg").src = m.photo;
+        document.getElementById("mealPreviewWrap").classList.remove("hidden");
+      } else {
+        pendingCompressedPhoto = "";
+        document.getElementById("mealPhotoInput").value = m.photo || "";
+        document.getElementById("mealPreviewWrap").classList.add("hidden");
+      }
+      document.getElementById("mealFormTitle").textContent = "✏️ Meal Edit Karein";
+      document.getElementById("mealForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    window.deleteMealItem = async function (mealId) {
+      if (!confirm("Yeh meal delete karein?")) return;
+      state.meals = state.meals.filter((m) => m.id !== mealId);
+      delete cart[mealId];
+      saveCartLocal();
+      await persistState("meals", state.meals);
+      renderKitchensAndMeals();
+      if (loggedInKitchenId) renderKitchenDashboard();
+      renderCart();
+      showToast("Meal delete ho gaya.", "success");
+    };
+
+    function renderBenefitTab() {
+      const passEl = document.getElementById("viewPassFee");
+      const boostEl = document.getElementById("viewBoostFee");
+      const orderEl = document.getElementById("viewOrderFee");
+      if (passEl) passEl.textContent = state.benefit.passFee;
+      if (boostEl) boostEl.textContent = state.benefit.boostFee;
+      if (orderEl) orderEl.textContent = state.benefit.orderFee;
+
+      const active = state.kitchens.filter((k) => k.active !== false);
+      const featured = state.kitchens.filter((k) => k.featured);
+      const passRev = active.length * Number(state.benefit.passFee || 0);
+      const boostRev = featured.length * Number(state.benefit.boostFee || 0);
+      const orderRev = Number(state.ordersCount || 0) * Number(state.benefit.orderFee || 0);
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt("estActiveKitchens", active.length);
+      setTxt("estPassRevenue", formatPrice(passRev));
+      setTxt("estBoostRevenue", formatPrice(boostRev));
+      setTxt("estOrderRevenue", formatPrice(orderRev));
+      setTxt("estOrdersCount", state.ordersCount || 0);
+      setTxt("benefitCountsText", `${active.length} active • ${featured.length} featured`);
+    }
+
+    window.openAdminModal = function () {
+      const modal = document.getElementById("adminModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      if (adminUnlocked) {
+        document.getElementById("adminPinGate").classList.add("hidden");
+        document.getElementById("adminBody").classList.remove("hidden");
+        renderAdminBody();
+      } else {
+        document.getElementById("adminPinGate").classList.remove("hidden");
+        document.getElementById("adminBody").classList.add("hidden");
+        setTimeout(() => document.getElementById("adminPinInput")?.focus(), 50);
+      }
+    };
+
+    window.closeAdminModal = function () {
+      document.getElementById("adminModal")?.classList.add("hidden");
+      document.getElementById("adminPinErr")?.classList.add("hidden");
+      const pinInput = document.getElementById("adminPinInput");
+      if (pinInput) pinInput.value = "";
+    };
+
+    window.unlockAdminPanel = function () {
+      const pin = (document.getElementById("adminPinInput")?.value || "").trim();
+      if (pin !== ADMIN_PIN) {
+        document.getElementById("adminPinErr")?.classList.remove("hidden");
+        return;
+      }
+      adminUnlocked = true;
+      safeSetStorage(sessionStorage, ADMIN_SESSION_KEY, "1");
+      document.getElementById("adminPinGate").classList.add("hidden");
+      document.getElementById("adminBody").classList.remove("hidden");
+      renderAdminBody();
+    };
+
+    function renderAdminBody() {
+      document.getElementById("admPassFee").value = state.benefit.passFee;
+      document.getElementById("admBoostFee").value = state.benefit.boostFee;
+      document.getElementById("admOrderFee").value = state.benefit.orderFee;
+      document.getElementById("admMainWa").value = state.benefit.mainWhatsApp || "";
+
+      document.getElementById("adminKitchensList").innerHTML = state.kitchens.map((k) => `
+        <div class="border rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="font-extrabold">${esc(k.name)} <span class="font-mono text-slate-500">(${esc(k.id)})</span></div>
+              <div class="text-[11px] text-slate-500">${esc(k.mobile)} • 📍 ${esc(getSellerPostDistrict(k))} • ${esc(k.role)}</div>
+            </div>
+            <div class="flex gap-1.5 flex-wrap">
+              <button type="button" onclick="toggleKitchenActive('${esc(k.id)}')" class="px-2.5 py-1 rounded-lg font-bold ${k.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${k.active !== false ? 'Active' : 'Inactive'}</button>
+              <button type="button" onclick="toggleKitchenFeatured('${esc(k.id)}')" class="px-2.5 py-1 rounded-lg font-bold ${k.featured ? 'bg-amber-200 text-amber-900' : 'bg-slate-100 text-slate-600'}">${k.featured ? '★ Featured' : '☆ Feature'}</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    window.toggleKitchenActive = async function (id) {
+      const k = state.kitchens.find((x) => x.id === id);
+      if (!k) return;
+      k.active = !k.active;
+      k.passPaid = k.active;
+      await persistState("kitchens", state.kitchens);
+      renderAdminBody();
+      renderKitchensAndMeals();
+      renderBenefitTab();
+    };
+
+    window.toggleKitchenFeatured = async function (id) {
+      const k = state.kitchens.find((x) => x.id === id);
+      if (!k) return;
+      k.featured = !k.featured;
+      await persistState("kitchens", state.kitchens);
+      renderAdminBody();
+      renderKitchensAndMeals();
+      renderBenefitTab();
+    };
+
+    window.saveAdminBenefitSettings = async function () {
+      state.benefit = {
+        passFee: Math.max(0, Number(document.getElementById("admPassFee")?.value) || 0),
+        boostFee: Math.max(0, Number(document.getElementById("admBoostFee")?.value) || 0),
+        orderFee: Math.max(0, Number(document.getElementById("admOrderFee")?.value) || 0),
+        mainWhatsApp: (document.getElementById("admMainWa")?.value || "").trim() || "8797221991"
+      };
+      await persistState("benefit", state.benefit);
+      renderAll();
+      showToast("Settings saved.", "success");
+    };
+
+    function renderAll() {
+      const bazaarActive = !document.getElementById("tab-bazaar")?.classList.contains("hidden");
+      if (bazaarActive) renderKitchensAndMeals();
+      renderBenefitTab();
+      if (loggedInKitchenId) renderKitchenDashboard();
+      renderCart();
+      updateTopWhatsApp();
+    }
+
+    document.getElementById("adminPinInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        window.unlockAdminPanel();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        window.closeOrderModal();
+        window.closeAdminModal();
+        window.closePhotoZoom();
+      }
+    });
+
+    initZoomGestures();
+    renderAll();
+    setupInfiniteScroll();
+  </script>
+
+  <!-- ================= FIREBASE SYNC BRIDGE ================= -->
+  <script type="module">
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js");
+      const { getDatabase, ref, update, onValue } = await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js");
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyA0LoOLGK8FH-ymlvwUJdutLeBqluBzoLk",
+        authDomain: "local-product-77e5f.firebaseapp.com",
+        databaseURL: "https://local-product-77e5f-default-rtdb.firebaseio.com",
+        projectId: "local-product-77e5f",
+        storageBucket: "local-product-77e5f.firebasestorage.app",
+        messagingSenderId: "526772909837",
+        appId: "1:526772909837:web:590096d503624c3ac02244",
+        measurementId: "G-5LGRRVF41M"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      window.firebasePushPath = async function (payload) {
+        try {
+          const updates = {};
+          for (const [k, v] of Object.entries(payload)) {
+            if (k === "_updatedAt") updates["ghar_ka_khana_global/_updatedAt"] = v;
+            else updates[`ghar_ka_khana_global/${k}`] = v;
+          }
+          if (Object.keys(updates).length === 0) return true;
+          await update(ref(db), updates);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+
+      onValue(ref(db, "ghar_ka_khana_global"), (snap) => {
+        const val = snap.val();
+        if (val && typeof window.applyRemoteFirebaseState === "function") {
+          window.applyRemoteFirebaseState(val);
+        }
+      }, () => {});
+    } catch {
+      // Offline / HTML viewer fallback — stays LOCAL MODE without blocking any button
+    }
+  </script>
+</body>
+</html>
